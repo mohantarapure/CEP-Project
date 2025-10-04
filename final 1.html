@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login & Smart Connect</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f0f2f5; }
+  .center { display:flex; justify-content:center; align-items:center; height:100vh; }
+  .login-container { background:#fff; padding:30px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); width:350px; }
+  .login-container h2 { text-align:center; margin-bottom:20px; color:#333; }
+  .form-group { margin-bottom:15px; }
+  label { display:block; font-size:14px; margin-bottom:5px; color:#555; }
+  input, select { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-size:14px; }
+  input:focus, select:focus { outline:none; border-color:#007BFF; }
+  .btn { width:100%; padding:10px; background:#007BFF; border:none; border-radius:6px; color:#fff; font-size:16px; cursor:pointer; }
+  .btn:hover { background:#0056b3; }
+  .footer-text { text-align:center; margin-top:15px; font-size:13px; color:#777; }
+
+  header { background:#2c3e50; color:white; padding:20px; text-align:center; }
+  nav a { color:white; margin:0 15px; text-decoration:none; }
+  section { padding:30px; }
+  .services { display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
+  .card { background:white; padding:20px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.1); width:200px; text-align:center; cursor:pointer; transition: transform 0.2s; }
+  .card:hover { transform: scale(1.05); }
+  .provider { background:white; padding:15px; border-radius:8px; margin:10px 0; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+  .hidden { display:none; }
+  .back-btn { display:inline-block; margin-bottom:15px; padding:8px 15px; background:#2c3e50; color:white; border-radius:5px; text-decoration:none; cursor:pointer; }
+  footer { background:#2c3e50; color:white; text-align:center; padding:15px; margin-top:20px; }
+  #searchBox { width:100%; max-width:400px; padding:10px; margin:15px auto; display:block; border-radius:5px; border:1px solid #ccc; }
+
+  #loader { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background: rgba(255,255,255,0.95); z-index:9999; justify-content:center; align-items:center; flex-direction:column; }
+  .spinner { width:60px; height:60px; border:6px solid #ccc; border-top:6px solid #2c3e50; border-radius:50%; animation:spin 1s linear infinite; box-shadow:0 0 20px #2c3e50; }
+  .loader-text { margin-top:15px; font-size:18px; color:#2c3e50; font-weight:bold; animation:blink 1.2s infinite; }
+  @keyframes spin { 0% { transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+  @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+</style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="loginPage" class="center">
+  <div class="login-container">
+    <h2>Login Page</h2>
+    <div class="form-group">
+      <label for="loginType">Login as</label>
+      <select id="loginType" onchange="toggleLoginForm()">
+        <option value="user">User</option>
+        <option value="provider">Provider</option>
+      </select>
+    </div>
+
+    <!-- User Form -->
+    <form id="userForm" onsubmit="event.preventDefault(); loginUser();">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter Username" required>
+      </div>
+      <div class="form-group">
+        <label for="address">Address</label>
+        <input type="text" id="address" placeholder="Enter Address" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter Password" required>
+      </div>
+      <button type="submit" class="btn">Login as User</button>
+    </form>
+
+    <!-- Provider Form -->
+    <form id="providerForm" class="hidden" onsubmit="event.preventDefault(); loginProvider();">
+      <div class="form-group">
+        <label for="pname">Name</label>
+        <input type="text" id="pname" placeholder="Enter Name" required>
+      </div>
+      <div class="form-group">
+        <label for="pphone">Phone</label>
+        <input type="number" id="pphone" placeholder="Enter Phone" required>
+      </div>
+      <div class="form-group">
+        <label for="pfees">Fees</label>
+        <input type="number" id="pfees" placeholder="Enter Fees" required>
+      </div>
+      <div class="form-group">
+        <label for="pEducation">Education</label>
+        <input type="text" id="pEducation" placeholder="Enter Degree" required>
+      </div>
+      <div class="form-group">
+        <label for="pAddress">Address</label>
+        <input type="text" id="pAddress" placeholder="Enter Address" required>
+      </div>
+      <button type="submit" class="btn">Login as Provider</button>
+    </form>
+
+    <p class="footer-text">Thanks for support</p>
+  </div>
+</div>
+
+<!-- Home Page -->
+<div id="homePage" class="hidden">
+  <header>
+    <h1>Smart Connect Home Solutions</h1>
+    <nav>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+    </nav>
+  </header>
+
+   <!-- services -->
+  <section id="services">
+    <h2>Our Services</h2>
+    <div class="services">
+      <div class="card" onclick="showProviders('Plumber')">Plumber</div>
+      <div class="card" onclick="showProviders('Electrician')">Electrician</div>
+      <div class="card" onclick="showProviders('Mechanic')">Mechanic</div>
+      <div class="card" onclick="showProviders('Civil Worker')">Civil Worker</div>
+      <div class="card" onclick="showProviders('Carpenter')">Carpenter</div>
+    </div>
+  </section>
+
+  <section id="searchSection">
+    <h2>Search Provider</h2>
+    <input type="text" id="searchBox" placeholder="Search provider by name or phone..." onkeyup="searchProvider()">
+    <div id="searchResults"></div>
+  </section>
+
+  <section id="details" class="hidden">
+    <a class="back-btn" onclick="goBack()">⬅ Back</a>
+    <h2 id="serviceTitle"></h2>
+    <div id="providerContainer"></div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Smart Connect Home Solutions (Offline Model)</p>
+  </footer>
+</div>
+
+<script>
+  // Toggle login forms
+  function toggleLoginForm() {
+    let type = document.getElementById("loginType").value;
+    document.getElementById("userForm").classList.toggle("hidden", type !== "user");
+    document.getElementById("providerForm").classList.toggle("hidden", type !== "provider");
+  }
+
+  function openHome() {
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("homePage").classList.remove("hidden");
+  }
+
+  // User login
+  function loginUser() {
+    let username = document.getElementById("username").value;
+    if(username) openHome();
+  }
+
+  // Provider login
+  function loginProvider() {
+    let pname = document.getElementById("pname").value;
+    let phone = document.getElementById("pphone").value;
+    let fees = document.getElementById("pfees").value;
+    let Education = document.getElementById("pEducation").value;
+    let Address = document.getElementById("pAddress").value;
+    // if(pname && phone && fees && Education && Address){
+    //   alert(Provider Registered:\nName: ${pname}\nPhone: ${phone}\nFees: ${fees}:);
+       openHome();
+    
+  }
+
+  // Sample providers data
+  const providers = {
+     "Plumber": [
+        { name: "Ramesh Kumar", phone: "9876543210", fees: "₹300" },
+        { name: "Suresh Sharma", phone: "9876501234", fees: "₹350" },
+        { name: "Vijay Yadav", phone: "9123456781", fees: "₹320" },
+        { name: "Anil Singh", phone: "9345678902", fees: "₹310" },
+        { name: "Deepak Tiwari", phone: "9786543211", fees: "₹340" },
+        { name: "Raj Kumar", phone: "9988776651", fees: "₹360" },
+        { name: "Sunil Mehta", phone: "9123456712", fees: "₹330" },
+        { name: "Pawan Gupta", phone: "9345678934", fees: "₹350" },
+        { name: "Mukesh Yadav", phone: "9786543299", fees: "₹370" },
+        { name: "Rohan Mehta", phone: "9001000001", fees: "₹300" },
+        { name: "Saket Sharma", phone: "9001000002", fees: "₹310" },
+        { name: "Pradeep Singh", phone: "9001000003", fees: "₹320" },
+        { name: "Nikhil Verma", phone: "9001000004", fees: "₹330" },
+        { name: "Vijay Joshi", phone: "9001000005", fees: "₹340" },
+        { name: "Harshit Tiwari", phone: "9001000006", fees: "₹350" },
+    { name: "Gaurav Chauhan", phone: "9001000007", fees: "₹360" },
+    { name: "Manish Gupta", phone: "9001000008", fees: "₹370" },
+    { name: "Ashok Lal", phone: "9001000009", fees: "₹380" },
+    { name: "Kunal Yadav", phone: "9001000010", fees: "₹390" },
+    { name: "Tarun Mehra", phone: "9001000011", fees: "₹400" },
+    { name: "Sandeep Kumar", phone: "9001000012", fees: "₹410" },
+    { name: "Vimal Rathod", phone: "9001000013", fees: "₹420" },
+    { name: "Ankit Jain", phone: "9001000014", fees: "₹430" },
+    { name: "Rakesh Bansal", phone: "9001000015", fees: "₹440" },
+        { name: "Harish Patel", phone: "9988776644", fees: "₹300" }
+      ],
+      "Electrician": [
+        { name: "Amit Verma", phone: "9123456780", fees: "₹400" },
+        { name: "Rajesh Gupta", phone: "9345678901", fees: "₹380" },
+        { name: "Karan Malhotra", phone: "9876501111", fees: "₹420" },
+        { name: "Naresh Sharma", phone: "9345678999", fees: "₹390" },
+        { name: "Ravi Singh", phone: "9786543222", fees: "₹410" },
+        { name: "Tarun Yadav", phone: "9988776622", fees: "₹430" },
+        { name: "Vikas Jain", phone: "9123456722", fees: "₹400" },
+        { name: "Ankit Gupta", phone: "9345678911", fees: "₹370" },
+        { name: "Lokesh Meena", phone: "9786543233", fees: "₹390" },
+         { name: "Anuj Verma", phone: "9101000001", fees: "₹350" },
+    { name: "Naveen Sharma", phone: "9101000002", fees: "₹360" },
+    { name: "Karan Singh", phone: "9101000003", fees: "₹370" },
+    { name: "Prakash Gupta", phone: "9101000004", fees: "₹380" },
+    { name: "Sumit Joshi", phone: "9101000005", fees: "₹390" },
+    { name: "Amit Tiwari", phone: "9101000006", fees: "₹400" },
+    { name: "Saurabh Mehta", phone: "9101000007", fees: "₹410" },
+    { name: "Vivek Chauhan", phone: "9101000008", fees: "₹420" },
+    { name: "Rohit Jain", phone: "9101000009", fees: "₹430" },
+    { name: "Nitin Lal", phone: "9101000010", fees: "₹440" },
+    { name: "Deepak Yadav", phone: "9101000011", fees: "₹450" },
+    { name: "Anand Singh", phone: "9101000012", fees: "₹460" },
+    { name: "Rahul Verma", phone: "9101000013", fees: "₹470" },
+    { name: "Manoj Mehra", phone: "9101000014", fees: "₹480" },
+    { name: "Harish Bansal", phone: "9101000015", fees: "₹490" },
+        { name: "Sanjay Tiwari", phone: "9988776633", fees: "₹420" }
+      ],
+      "Mechanic": [
+        { name: "Santosh Mehta", phone: "9786543210", fees: "₹500" },
+        { name: "Vivek Singh", phone: "9345678944", fees: "₹550" },
+        { name: "Ashok Kumar", phone: "9123456733", fees: "₹520" },
+        { name: "Suresh Yadav", phone: "9988776611", fees: "₹510" },
+        { name: "Ganesh Patel", phone: "9786543244", fees: "₹540" },
+        { name: "Rohit Sharma", phone: "9345678966", fees: "₹560" },
+        { name: "Mahesh Verma", phone: "9123456744", fees: "₹530" },
+        { name: "Dinesh Gupta", phone: "9988776688", fees: "₹570" },
+        { name: "Ajay Meena", phone: "9345678988", fees: "₹550" },
+        { name: "Sujit Kumar", phone: "9201000001", fees: "₹400" },
+    { name: "Ramesh Yadav", phone: "9201000002", fees: "₹410" },
+    { name: "Vikram Singh", phone: "9201000003", fees: "₹420" },
+    { name: "Ajay Patel", phone: "9201000004", fees: "₹430" },
+    { name: "Harendra Mehta", phone: "9201000005", fees: "₹440" },
+    { name: "Nikhil Joshi", phone: "9201000006", fees: "₹450" },
+    { name: "Pranav Sharma", phone: "9201000007", fees: "₹460" },
+    { name: "Sandeep Kumar", phone: "9201000008", fees: "₹470" },
+    { name: "Rohit Rathod", phone: "9201000009", fees: "₹480" },
+    { name: "Manish Gupta", phone: "9201000010", fees: "₹490" },
+    { name: "Vimal Mehra", phone: "9201000011", fees: "₹500" },
+    { name: "Gaurav Jain", phone: "9201000012", fees: "₹510" },
+    { name: "Ashok Verma", phone: "9201000013", fees: "₹520" },
+    { name: "Tarun Singh", phone: "9201000014", fees: "₹530" },
+    { name: "Sushil Bansal", phone: "9201000015", fees: "₹540" },
+        { name: "Prakash Jha", phone: "9123456755", fees: "₹500" }
+      ],
+      "Civil Worker": [
+        { name: "Mukesh Singh", phone: "9988776655", fees: "₹600" },
+        { name: "Ratan Yadav", phone: "9345678977", fees: "₹650" },
+        { name: "Sohan Kumar", phone: "9123456766", fees: "₹620" },
+        { name: "Brijesh Patel", phone: "9786543255", fees: "₹630" },
+        { name: "Mahavir Gupta", phone: "9345678922", fees: "₹640" },
+        { name: "Narendra Singh", phone: "9123456777", fees: "₹660" },
+        { name: "Chandan Das", phone: "9786543266", fees: "₹610" },
+        { name: "Rajeev Sharma", phone: "9345678933", fees: "₹670" },
+        { name: "Manoj Verma", phone: "9123456788", fees: "₹650" },
+         { name: "Bhupendra Singh", phone: "9301000001", fees: "₹450" },
+    { name: "Kailash Yadav", phone: "9301000002", fees: "₹460" },
+    { name: "Rajat Kumar", phone: "9301000003", fees: "₹470" },
+    { name: "Deepak Sharma", phone: "9301000004", fees: "₹480" },
+    { name: "Saurabh Patel", phone: "9301000005", fees: "₹490" },
+    { name: "Vikash Mehta", phone: "9301000006", fees: "₹500" },
+    { name: "Praveen Joshi", phone: "9301000007", fees: "₹510" },
+    { name: "Manoj Chauhan", phone: "9301000008", fees: "₹520" },
+    { name: "Rakesh Yadav", phone: "9301000009", fees: "₹530" },
+    { name: "Ashish Singh", phone: "9301000010", fees: "₹540" },
+    { name: "Anil Mehra", phone: "9301000011", fees: "₹550" },
+    { name: "Nitin Bansal", phone: "9301000012", fees: "₹560" },
+    { name: "Harshit Verma", phone: "9301000013", fees: "₹570" },
+    { name: "Vineet Kumar", phone: "9301000014", fees: "₹580" },
+    { name: "Sanjay Joshi", phone: "9301000015", fees: "₹590" },
+        { name: "Harendra Yadav", phone: "9988776677", fees: "₹600" }
+      ],
+      "Carpenter": [
+        { name: "Arun Das", phone: "9345678123", fees: "₹350" },
+        { name: "Shyam Verma", phone: "9786543277", fees: "₹370" },
+        { name: "Devendra Singh", phone: "9123456799", fees: "₹360" },
+        { name: "Jitendra Yadav", phone: "9345678945", fees: "₹380" },
+        { name: "Hariram Patel", phone: "9988776699", fees: "₹400" },
+        { name: "Suresh Kumar", phone: "9786543288", fees: "₹350" },
+        { name: "Omprakash Mehta", phone: "9345678956", fees: "₹390" },
+        { name: "Ravindra Singh", phone: "9123456700", fees: "₹360" },
+        { name: "Babulal Sharma", phone: "9345678978", fees: "₹370" },
+         { name: "Raghav Singh", phone: "9401000001", fees: "₹500" },
+    { name: "Aditya Verma", phone: "9401000002", fees: "₹510" },
+    { name: "Pratik Sharma", phone: "9401000003", fees: "₹520" },
+    { name: "Suresh Patel", phone: "9401000004", fees: "₹530" },
+    { name: "Vikram Mehta", phone: "9401000005", fees: "₹540" },
+    { name: "Ansh Jain", phone: "9401000006", fees: "₹550" },
+    { name: "Shubham Yadav", phone: "9401000007", fees: "₹560" },
+    { name: "Rohit Chauhan", phone: "9401000008", fees: "₹570" },
+    { name: "Nikhil Bansal", phone: "9401000009", fees: "₹580" },
+    { name: "Manish Joshi", phone: "9401000010", fees: "₹590" },
+    { name: "Vivek Kumar", phone: "9401000011", fees: "₹600" },
+    { name: "Sanjay Mehta", phone: "9401000012", fees: "₹610" },
+    { name: "Deepak Singh", phone: "9401000013", fees: "₹620" },
+    { name: "Amit Joshi", phone: "9401000014", fees: "₹630" },
+    { name: "Rahul Verma", phone: "9401000015", fees: "₹640" },
+        { name: "Krishna Gupta", phone: "9786543290", fees: "₹380" }
+      ]
+    
+  };
+
+  function showProviders(service){
+    document.getElementById("loader")?.classList.add("hidden");
+    document.getElementById("services").classList.add("hidden");
+    document.getElementById("searchSection").classList.add("hidden");
+    document.getElementById("details").classList.remove("hidden");
+    document.getElementById("serviceTitle").innerText = service + " Details";
+
+    const container = document.getElementById("providerContainer");
+    container.innerHTML = "";
+    providers[service].forEach(p=>{
+      container.innerHTML += `<div class="provider">
+        <strong>${p.name}</strong><br>📞 ${p.phone}<br>💰 Fees: ${p.fees}</div>`;
+    });
+  }
+
+  function goBack(){
+    document.getElementById("details").classList.add("hidden");
+    document.getElementById("services").classList.remove("hidden");
+    document.getElementById("searchSection").classList.remove("hidden");
+  }
+
+  function searchProvider(){
+    const query = document.getElementById("searchBox").value.toLowerCase();
+    const resultsDiv = document.getElementById("searchResults");
+    resultsDiv.innerHTML="";
+    if(query.trim()==="") return;
+    let found=false;
+    for(let service in providers){
+      providers[service].forEach(p=>{
+        if(p.name.toLowerCase().includes(query) || p.phone.includes(query)){
+          found=true;
+          resultsDiv.innerHTML += `<div class="provider">
+            <strong>${p.name}</strong> (${service})<br>📞 ${p.phone}<br>💰 Fees: ${p.fees}</div>`;
+        }
+      });
+    }
+    if(!found) resultsDiv.innerHTML="<p>No provider found.</p>";
+  }
+</script>
+</body>
+</html>
